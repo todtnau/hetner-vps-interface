@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Provision a server — Hetzner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">Server Provisioning</span>
+      </div>
+      <div class="topbar__status" id="connectionStatus">
+        <span class="dot dot--pending"></span>
+        <span>Connecting to Hetzner…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <h1>Create a new server</h1>
+      <p>Pick a region, a plan, and an image. We'll boot it and hand you the IP.</p>
+    </section>
+
+    <form id="createForm" class="card" novalidate>
+
+      <!-- Name -->
+      <div class="field">
+        <label for="serverName">Server name</label>
+        <input
+          type="text"
+          id="serverName"
+          name="name"
+          placeholder="api-prod-01"
+          pattern="[a-zA-Z0-9\-\.]+"
+          maxlength="63"
+          required
+        />
+        <p class="hint">Letters, numbers, dots and hyphens only.</p>
+      </div>
+
+      <!-- Location -->
+      <div class="field">
+        <div class="field__label-row">
+          <label>Location</label>
+          <span class="field__meta" id="locationMeta"></span>
+        </div>
+        <div class="tile-grid" id="locationGrid" data-state="loading">
+          <div class="skeleton-row"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>
+        </div>
+      </div>
+
+      <!-- Server type -->
+      <div class="field">
+        <div class="field__label-row">
+          <label>Server type</label>
+          <span class="field__meta" id="serverTypeMeta">Choose a location first</span>
+        </div>
+        <div class="type-list" id="serverTypeList" data-state="empty">
+          <p class="empty-note">Select a location to see available plans.</p>
+        </div>
+      </div>
+
+      <!-- Image -->
+      <div class="field">
+        <div class="field__label-row">
+          <label>Image</label>
+        </div>
+        <div class="segmented" role="tablist" id="imageSegmented">
+          <button type="button" class="segmented__btn is-active" data-image-type="system" role="tab" aria-selected="true">OS image</button>
+          <button type="button" class="segmented__btn" data-image-type="snapshot" role="tab" aria-selected="false">My snapshot</button>
+        </div>
+        <div class="select-wrap">
+          <select id="imageSelect" required>
+            <option value="" disabled selected>Loading images…</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SSH keys -->
+      <div class="field">
+        <div class="field__label-row">
+          <label>SSH keys</label>
+          <span class="field__meta" id="sshKeyMeta"></span>
+        </div>
+        <div class="key-list" id="sshKeyList" data-state="loading">
+          <div class="skeleton-row"><span class="skeleton"></span><span class="skeleton"></span></div>
+        </div>
+        <p class="hint">No keys selected? You'll get a one-time root password instead.</p>
+      </div>
+
+      <div class="card__footer">
+        <div class="price-summary" id="priceSummary" hidden>
+          <span class="price-summary__label">Estimated</span>
+          <span class="price-summary__value" id="priceValue">—</span>
+          <span class="price-summary__unit">/ month</span>
+        </div>
+        <button type="submit" class="btn btn--primary" id="submitBtn">
+          <span id="submitLabel">Create server</span>
+        </button>
+      </div>
+    </form>
+
+    <section id="resultPanel" class="result" hidden></section>
+  </main>
+
+  <footer class="footer">
+    <p>Talks directly to the Hetzner Cloud API. Your token never leaves the server.</p>
+  </footer>
+
+<script src="app.js"></script>
+</body>
+</html>
