@@ -34,7 +34,7 @@ function setConnectionStatus(stateName, label) {
 function renderLocations() {
   const grid = el('locationGrid');
   if (state.locations.length === 0) {
-    grid.innerHTML = '<p class="empty-note">No locations available right now.</p>';
+    grid.innerHTML = '<p class="muted">No locations available right now.</p>';
     return;
   }
   grid.dataset.state = 'ready';
@@ -42,12 +42,9 @@ function renderLocations() {
   state.locations.forEach((loc) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'tile';
+    btn.className = 'chip';
     btn.dataset.locationId = loc.id;
-    btn.innerHTML = `
-      <div class="tile__title">${loc.city}, ${loc.country}</div>
-      <div class="tile__sub">${loc.name}</div>
-    `;
+    btn.innerHTML = `<b>${loc.city}</b><small>${loc.name}</small>`;
     btn.addEventListener('click', () => selectLocation(loc));
     grid.appendChild(btn);
   });
@@ -55,10 +52,10 @@ function renderLocations() {
 
 function selectLocation(loc) {
   state.selected.location = loc;
-  document.querySelectorAll('#locationGrid .tile').forEach((t) => {
+  document.querySelectorAll('#locationGrid .chip').forEach((t) => {
     t.classList.toggle('is-selected', Number(t.dataset.locationId) === loc.id);
   });
-  el('locationMeta').textContent = loc.description || '';
+  el('locationMeta').textContent = `${loc.city}, ${loc.country}`;
   renderServerTypes();
 }
 
@@ -77,8 +74,8 @@ function renderServerTypes() {
 
   if (!loc) {
     list.dataset.state = 'empty';
-    list.innerHTML = '<p class="empty-note">Select a location to see available plans.</p>';
-    meta.textContent = 'Choose a location first';
+    list.innerHTML = '<p class="muted">Select a region to see plans.</p>';
+    meta.textContent = 'Pick a region first.';
     return;
   }
 
@@ -88,12 +85,12 @@ function renderServerTypes() {
 
   if (available.length === 0) {
     list.dataset.state = 'empty';
-    list.innerHTML = '<p class="empty-note">No server types found for this location.</p>';
+    list.innerHTML = '<p class="muted">No plans available in this region.</p>';
     meta.textContent = '';
     return;
   }
 
-  meta.textContent = `${available.length} available in ${loc.city}`;
+  meta.textContent = `${available.length} in ${loc.city}`;
   list.dataset.state = 'ready';
   list.innerHTML = '';
 
@@ -103,14 +100,14 @@ function renderServerTypes() {
       const price = priceForLocation(st, loc.name);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'type-card';
+      btn.className = 'plan';
       btn.dataset.typeId = st.id;
       btn.innerHTML = `
-        <div class="type-card__left">
-          <div class="type-card__name">${st.name}</div>
-          <div class="type-card__specs">${st.cores} vCPU · ${st.memory} GB RAM · ${st.disk} GB disk</div>
-        </div>
-        <div class="type-card__price">€${price}<span> /mo</span></div>
+        <span class="plan__left">
+          <span class="plan__name">${st.name}</span>
+          <span class="plan__specs">${st.cores} vCPU · ${st.memory} GB · ${st.disk} GB</span>
+        </span>
+        <span class="plan__price">€${price}/mo</span>
       `;
       btn.addEventListener('click', () => selectServerType(st));
       list.appendChild(btn);
@@ -119,7 +116,7 @@ function renderServerTypes() {
 
 function selectServerType(st) {
   state.selected.serverType = st;
-  document.querySelectorAll('#serverTypeList .type-card').forEach((c) => {
+  document.querySelectorAll('#serverTypeList .plan').forEach((c) => {
     c.classList.toggle('is-selected', c.dataset.typeId === String(st.id));
   });
   updatePriceSummary();
@@ -179,9 +176,9 @@ function renderImageOptions(type) {
 }
 
 function setupImageControls() {
-  document.querySelectorAll('.segmented__btn').forEach((btn) => {
+  document.querySelectorAll('.toggle__btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.segmented__btn').forEach((b) => {
+      document.querySelectorAll('.toggle__btn').forEach((b) => {
         b.classList.toggle('is-active', b === btn);
         b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
       });
@@ -202,7 +199,7 @@ function renderSSHKeys() {
   const list = el('sshKeyList');
   if (state.sshKeys.length === 0) {
     list.dataset.state = 'empty';
-    list.innerHTML = '<p class="empty-note">No SSH keys found in your Hetzner account.</p>';
+    list.innerHTML = '<p class="muted">No SSH keys found in your Hetzner account.</p>';
     el('sshKeyMeta').textContent = '';
     return;
   }
@@ -216,7 +213,7 @@ function renderSSHKeys() {
     row.innerHTML = `
       <input type="checkbox" value="${key.id}" />
       <span class="key-row__name">${key.name}</span>
-      <span class="key-row__fingerprint">${key.fingerprint}</span>
+      <span class="key-row__fp">${key.fingerprint}</span>
     `;
     const checkbox = row.querySelector('input');
     checkbox.addEventListener('change', () => {
@@ -246,7 +243,7 @@ function renderResult(kind, payload) {
         <dt>IPv4</dt><dd>${ip}</dd>
         <dt>Server ID</dt><dd>${server.id}</dd>
       </dl>
-      ${payload.root_password ? `<p class="hint" style="margin-top:14px">Root password (shown once): <strong>${payload.root_password}</strong></p>` : ''}
+      ${payload.root_password ? `<p class="pw">Root password (shown once): <b>${payload.root_password}</b></p>` : ''}
     `;
   } else {
     panel.innerHTML = `<h3>Couldn't create the server</h3><p class="hint">${payload}</p>`;
@@ -317,7 +314,7 @@ async function init() {
     setConnectionStatus('ok', 'Connected');
   } catch (err) {
     setConnectionStatus('error', err.message);
-    el('locationGrid').innerHTML = `<p class="empty-note">Couldn't load locations: ${err.message}</p>`;
+    el('locationGrid').innerHTML = `<p class="muted">Couldn't load locations: ${err.message}</p>`;
   }
 }
 
